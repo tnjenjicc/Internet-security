@@ -1,0 +1,53 @@
+<div class="dashboard-container">
+    <!--side bar-->
+    <aside class="sidebar">
+        <div class="logo">
+            🔐 Secure Vault
+        </div>
+
+        <nav class="nav-menu">
+            <a routerLink="/dashboard/secrets" routerLinkActive="active" class="nav-item">
+                <span class="icon">🙊</span>
+                <span>My Secret</span>
+            </a>
+
+            <a routerLink="/dashboard/shared" routerLinkActive="active" class="nav-item">
+                <span class="icon">👐</span>
+                <span>Shared With Me</span>
+            </a>
+
+            <a *ngIf="isAdmin" routerLink="/dashboard/audit" routerLinkActive="active" class="nav-item">
+                <span class="icon">📋</span> 
+                <span>Audit Logs</span>
+            </a>
+
+            <a *ngIf="isAdmin" routerLink="/dashboard/admin" routerLinkActive="active" class="nav-item">
+                <span class="icon">🧑‍💻</span> 
+                <span>Admin Panel</span>
+            </a> 
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <div class="user-avatar">{{ userInitial }}</div>
+                </div>
+                <div class="user-details">
+                    <div class="username">{{ currentUser?.username }}</div>
+                    <div class="role">{{ currentUser?.role }}</div>
+                </div>
+            </div>
+            <button class="btn-logout" (click)="logout()">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>
+
+

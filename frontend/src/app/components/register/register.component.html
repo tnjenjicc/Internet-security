@@ -1,0 +1,65 @@
+<div class="register-container">
+    <div class="register-card">
+        <h1 class="logo">🔐 Secure Vault</h1>
+        <h2>Create account</h2>
+
+
+        <div class="success-message" *ngIf="success">
+            Registration successful! Regirecting to login...
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" *ngIf="!success">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" formControlName="username" class="form-control" placeholder="Chose a username" autocomplete="username"/>
+                <small class="form-text" *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('minlength')">
+                    Username must be at least 3 characters
+                 </small>
+            </div>
+
+            <div class="form-group">
+                    <label for="password">Master password</label>
+                    <input type="password" id="password" formControlName="password" class="form-control" placeholder="Create a strong password" autocomplete="new-password"/>
+                    <div class="password-strength" *ngIf="registerForm.get('password')?.value">
+                        <div class="strength-bar" [class]="passwordStrength"></div>
+                        <small>Strength: {{ passwordStrength }}</small>
+                    </div>
+                    <small class="form-text">
+                        Minimum 12 characters. Include uppercase, lowercase, numbers, and symbols.
+                    </small>
+            </div>
+            <div class="form-group">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" formControlName="confirmPassword" class="form-control" placeholder="Re-enter password" autocomplete="new-password"/>
+                    <small class="error-text"
+                            *ngIf="
+                                    registerForm.hasError('passwordMismatch') &&
+                                    registerForm.get('confirmPassword')?.touched
+                            ">
+                            Passwords do not match
+                    </small>
+
+            </div>
+            <div class="form-group">
+                <label for="role">Role</label>
+                <select id="role" formControlName="role" class="form-control">
+                    <option value="developer">Developer</option>
+                    <option value="team_lead">Team lead</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+             <div class="warning-box">
+                ⚠️<strong>Important:</strong> Your master password cannot be recovered. Make sure to remember it or store it securely!
+            </div>
+
+            <button type="submit" class="btn btn-primary" [disabled]="loading || registerForm.invalid" > {{ loading ? 'Creating account...' : 'Register' }}</button>
+        </form>
+
+        <p class="login-link" *ngIf="!success">
+            Already have an account? 
+            <a (click)="goToLogin()">Sign in</a>
+        </p>
+    </div>
+</div>
+

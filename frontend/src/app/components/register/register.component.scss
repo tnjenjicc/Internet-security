@@ -1,0 +1,115 @@
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.register-card {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 500px;
+
+}
+
+.register-card .logo {
+  text-align: center;
+  color: #667eea;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.register-card h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+  font-size: 24px;
+}
+
+
+
+
+
+
+
+
+
+.password-strength {
+  margin-top: 10px;
+}
+
+.strength-bar {
+  height: 4px;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  margin-bottom: 5px;
+}
+
+.strength-bar.weak {
+  width: 33%;
+  background: #dc3545;
+}
+
+.strength-bar.medium {
+  width: 66%;
+  background: #ffc107;
+}
+
+.strength-bar.strong {
+  width: 100%;
+  background: #28a745;
+}
+
+.password-strength small {
+  font-size: 12px;
+  color: #6c757d;
+  text-transform: capitalize;
+}
+
+
+
+
+
+
+
+
+
+
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+  color: #6c757d;
+  font-size: 14px;
+}
+
+.login-link a {
+  color: #667eea;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+
+
+
+
+
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 30px 20px;
+  }
+
+  .register-card .logo {
+    font-size: 28px;
+  }
+}

@@ -1,0 +1,43 @@
+<div class="audit-logs-container">
+    <h2>Audit Logs</h2>
+
+    <div class="error-message" *ngIf="error">
+        {{ error }}
+    </div>
+
+    <div class="loading" *ngIf="loading">
+        Loading audit logs...
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && logs.length === 0">
+        <p>No audit logs found</p>
+    </div>
+
+    <div class="logs-table-container" *ngIf="logs.length > 0">
+        <table class="logs-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let log of logs">
+                    <td>{{ formatTimeStamp(log.timestamp) }}</td>
+                    <td>
+                        <span class="action-badge">
+                            {{ getActionIcon(log.action) }} {{ log.action }}
+                        </span>
+                    </td>
+                    <td>
+                        <span *ngIf="log.secretId">Secret ID: {{ log.secretId }}</span>
+                        <span *ngIf="log.metadata">{{ log.metadata | json }}</span>
+                    </td>
+                    <td>{{ log.ipAddress }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="unlock-container">
+      <div class="unlock-card">
+        <h2>🔒 Unlock Your Vault</h2>
+        <p class="subtitle">Enter your master password to decrypt your keys</p>
+        
+        <form (ngSubmit)="unlock()" class="unlock-form">
+          <div class="form-group">
+            <label for="masterPassword">Master Password</label>
+            <input
+              type="password"
+              id="masterPassword"
+              [(ngModel)]="masterPassword"
+              name="masterPassword"
+              placeholder="Enter your master password"
+              [disabled]="loading"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="error-message" *ngIf="error">
+            {{ error }}
+          </div>
+
+          <button 
+            type="submit" 
+            class="btn-unlock"
+            [disabled]="loading || !masterPassword"
+          >
+            {{ loading ? 'Unlocking...' : 'Unlock Vault' }}
+          </button>
+
+          <button 
+            type="button" 
+            class="btn-logout"
+            (click)="logout()"
+            [disabled]="loading"
+          >
+            Logout
+          </button>
+        </form>
+      </div>
+    </div>

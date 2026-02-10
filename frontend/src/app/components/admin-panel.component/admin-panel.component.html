@@ -1,0 +1,220 @@
+<div class="admin-panel-container">
+    <h2>Admin panel</h2>
+
+    <div class="tabs">
+        <button class="tab" [class.active]="activeTab === 'users'" (click)="setActiveTab('users')">👥 Users</button>
+        <button class="tab" [class.active]="activeTab === 'policies'" (click)="setActiveTab('policies')">📃 Policies</button>
+        <button class="tab" [class.active]="activeTab === 'honeypots'" (click)="setActiveTab('honeypots')">🍯 Honeypots</button>
+        <button class="tab" [class.active]="activeTab === 'integrity'" (click)="setActiveTab('integrity')">🔐 Audit Integrity</button>
+        <button class="tab" [class.active]="activeTab === 'security'" (click)="setActiveTab('security')">👮 Security Monitoring</button>
+
+    </div>
+
+    <div class="error-message" *ngIf="error">
+        {{ error }}
+    </div>
+
+    <div class="tab-content" *ngIf="activeTab === 'users'">
+        <div class="loading" *ngIf="loading">Loading users...</div>
+
+        <table class="table-users" *ngIf="!loading">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let user of users">
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                        <span class="status" [class.frozen]="user.isFrozen">
+                            {{ user.isFrozen ? '🔒 Frozen' : '🔓 Active' }}
+                        </span>
+                    </td>
+                    <td>{{ user.createdAt | date:'short' }}</td>
+                    <td>
+                        <button 
+                            class="btn btn-sm btn-warning"
+                            *ngIf="!user.isFrozen"
+                            (click)="freezeUser(user)">
+                            Freeze
+                        </button>
+                        <button 
+                            class="btn btn-sm btn-success"
+                            *ngIf="user.isFrozen"
+                            (click)="unfreezeUser(user)">
+                            Unfreeze
+                        </button>
+                        <button 
+                            class="btn btn-sm btn-danger"
+                            (click)="deleteUser(user)">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>    
+    </div>
+
+    <!--policies tab-->
+    <div class="tab-content" *ngIf="activeTab === 'policies'">
+        <h3>Security Policies</h3>
+
+        <div class="success-message" *ngIf="success">{{ success }}</div>
+        <div class="error-message" *ngIf="error">{{ error }}</div>
+
+        <div class="policy-form" *ngIf="policies">
+            <div class="form-row">
+                <label>Minimum Password Length:</label>
+                <input type="number" [(ngModel)]="policies.minPasswordLength" min="8" max="128"/>
+            </div>
+
+            <div class="form-row">
+                <label>Secret Rotation Period (days):</label>
+                <input type="number" [(ngModel)]="policies.rotationDays" min="1" max="365"/>
+            </div>
+
+            <div class="form-row">
+                <label>Session Duration (seconds):</label>
+                <input type="number" [(ngModel)]="policies.sessionDuration" min="60" max="86400"/>
+                <small>{{ policies.sessionDuration / 60 }} minutes</small>
+            </div>
+
+            <div class="form-row">
+                <label>Max Login Attempts:</label>
+                <input type="number" [(ngModel)]="policies.maxLoginAttempts" min="1" max="20"/>
+            </div>
+
+            <div class="form-row">
+                <label>Lockout Duration (seconds):</label>
+                <input type="number" [(ngModel)]="policies.lockoutDuration" min="60" max="86400"/>
+                <small>{{ policies.lockoutDuration / 60 }} minutes</small>
+            </div>
+
+            <button class="btn btn-primary" (click)="updatePolicies()" [disabled]="loading">
+                {{ loading ? 'Saving...' : 'Save Changes' }}
+            </button>
+        </div>
+
+    </div>
+
+    <!--honeypots tab-->
+    <div class="tab-content" *ngIf="activeTab === 'honeypots'">
+        <button class="btn btn-primary" (click)="createHoneypots()">
+            Create Honeypots
+        </button>
+
+        <h3>Triggered Honeypots</h3>
+        <div class="empty-state" *ngIf="honeypotTriggers.length === 0">
+            No honeypot triggers yet
+        </div>
+
+        <table class="triggers-table" *ngIf="honeypotTriggers.length > 0">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Secret</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let trigger of honeypotTriggers">
+                    <td>{{ trigger.timestamp | date:'short' }}</td>
+                    <td>{{ trigger.username }}</td>
+                    <td>{{ trigger.secret_name }}</td>
+                    <td>{{ trigger.ip_address }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!--integrity tab-->
+    <div class="tab-content" *ngIf="activeTab === 'integrity'">
+        <button 
+            class="btn btn-primary" 
+            (click)="verifyAuditIntegrity()"
+            [disabled]="loading">
+            {{ loading ? 'Verifying...' : 'Verify Audit Log' }}
+        </button>
+
+
+        <div class="integrity-result" *ngIf="auditIntegrity">
+            <div class="alert" [class.alert-success]="auditIntegrity.valid" [class.alert-danger]="!auditIntegrity.valid">
+                <h3>{{ auditIntegrity.valid ? 'Integrity Valid' : 'Integrity Compromised' }}</h3>
+                <p>{{ auditIntegrity.message }}</p>
+                <p *ngIf="auditIntegrity.totalLogs">Total logs verified: {{ auditIntegrity.totalLogs }}</p>
+                <p *ngIf="!auditIntegrity.valid" class="warning">
+                    ⚠️ WARNING: Audit logs may have been deleted or modified!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!--Security monitoring tab-->
+    <div class="tab-content" *ngIf="activeTab === 'security'">
+        <h3>🛡️ Security Monitoring</h3>
+
+        <!-- Blocked IPs -->
+        <div class="section">
+        <h4>Blocked IP Addresses</h4>
+        <table *ngIf="blockedIPs.length > 0">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Reason</th>
+                    <th>Blocked Until</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let ip of blockedIPs">
+                    <td>{{ ip.ip_address }}</td>
+                    <td>{{ ip.reason }}</td>
+                    <td>{{ ip.blocked_until | date: 'medium' }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-success" (click)="unblockIP(ip.ip_address)">
+                            Unblock
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p *ngIf="blockedIPs.length === 0">No blocked IPs</p>
+     </div>
+
+    <!-- Token Abuse Attempts -->
+    <div class="section">
+        <h4>Token Abuse Attempts (Last 24h)</h4>
+        <table *ngIf="tokenAbuse.length > 0">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Type</th>
+                    <th>Attempts</th>
+                    <th>Last Attempt</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let attempt of tokenAbuse">
+                    <td>{{ attempt.ip_address }}</td>
+                    <td>
+                        <span class="badge" [class]="'badge-' + attempt.token_type">
+                        {{ attempt.token_type }}
+                        </span>
+                    </td>
+                    <td>{{ attempt.count }}</td>
+                    <td>{{ attempt.last_attempt | date: 'short' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
